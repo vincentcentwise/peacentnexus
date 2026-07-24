@@ -4,7 +4,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const submitBtn = document.getElementById("submitBtn");
     const status = document.getElementById("formStatus");
 
-    const scriptURL = "https://script.google.com/macros/s/AKfycbyer5Koc-GNgXW590sCyESL54rsLYJ_3A2KDEAZb8aqYqLH9l1Xkmrijzbcij3vD9aN/exec";
+    // Your Google Apps Script Web App URL
+    const scriptURL = "https://script.google.com/macros/s/AKfycbzNpMBkhxod5lk0YXILR9YMesy3WUQULlq-sHjIalOdQog89DnBjP4yqr-mXCrdekE/exec";
 
     form.addEventListener("submit", async (e) => {
 
@@ -14,48 +15,27 @@ document.addEventListener("DOMContentLoaded", () => {
         submitBtn.innerHTML = "Sending...";
         status.innerHTML = "";
 
-        const formData = {
-            name: form.name.value,
-            email: form.email.value,
-            message: form.message.value
-        };
+        const formData = new FormData(form);
 
         try {
 
-            const response = await fetch(scriptURL, {
-
+            await fetch(scriptURL, {
                 method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify(formData)
-
+                body: formData,
+                mode: "no-cors"
             });
 
-            const result = await response.json();
+            status.style.color = "#18a558";
+            status.innerHTML = "✔ Thank you! Your inquiry has been submitted successfully.";
 
-            if (result.success) {
-
-                status.style.color = "#18a558";
-                status.innerHTML = "✔ " + result.message;
-
-                form.reset();
-
-            } else {
-
-                status.style.color = "#d62828";
-                status.innerHTML = "✖ " + result.message;
-
-            }
+            form.reset();
 
         } catch (err) {
 
             console.error(err);
 
             status.style.color = "#d62828";
-            status.innerHTML = "Connection error. Please try again.";
+            status.innerHTML = "Connection error.";
 
         }
 
